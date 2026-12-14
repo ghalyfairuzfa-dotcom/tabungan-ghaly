@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabunganku</title>
+
+<style>
+:root {
+  --ink: #292344;
+  --muted: #77728e;
+  --purple: #6c4ce3;
+  --pink: #f083b6;
+  --line: #ebe6f6;
+}
+
+* {
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: 25px 14px;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 8% 5%, #ffe4f0, transparent 28%),
+    radial-gradient(circle at 95% 24%, #d9f8f1, transparent 27%),
+    linear-gradient(145deg, #f8f5ff, #f4f8ff 52%, #fff5f0);
+}
+
+.container {
+  max-width: 640px;
+  margin: auto;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+header h1 {
+  display: inline-block;
+  padding: 14px 24px;
+  color: white;
+  border-radius: 18px;
+  background: linear-gradient(115deg, var(--purple), #a04fe0, var(--pink));
+}
+
+header p,
+.small {
+  color: var(--muted);
+}
+
+.card {
+  position: relative;
+  overflow: hidden;
+  padding: 22px;
+  margin-bottom: 16px;
+  background: white;
+  border-radius: 18px;
+  box-shadow: 0 10px 28px #58449c12;
+}
+
+.card:not(.balance)::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 5px;
+  height: 100%;
+  content: "";
+  background: linear-gradient(var(--purple), var(--pink), #31c9a0);
+}
+
+.card h3 {
+  margin-top: 0;
+  color: #514078;
+}
+
+.balance {
+  color: white;
+  background: linear-gradient(125deg, #6344d5, #8e52df 48%, #ed79b0);
+}
+
+.balance h2 {
+  margin: 12px 0;
+  font-size: 34px;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  margin-top: 10px;
+  color: var(--ink);
+  background: #fcfbff;
+  border: 1px solid #e3deef;
+  border-radius: 11px;
+  font-size: 15px;
+}
+
+button {
+  padding: 12px;
+  border: 0;
+  border-radius: 11px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  filter: brightness(1.05);
+}
+
+.btn-add {
+  width: 100%;
+  margin-top: 12px;
+  color: white;
+  background: linear-gradient(110deg, #6c4ce3, #9a5be7, #c35ed0);
+}
+
+.btn-take {
+  width: 100%;
+  margin-top: 12px;
+  color: white;
+  background: linear-gradient(110deg, #ff647d, #ff9271);
+}
+
+.target-item {
+  padding: 14px;
+  margin-top: 12px;
+  background: #faf9fe;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.target-top,
+.history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.target-name {
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.target-amount,
+.small {
+  margin-top: 5px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.btn-delete {
+  padding: 8px 11px;
+  color: #d94c65;
+  background: #fff0f1;
+  border: 1px solid #ffd5dc;
+}
+
+.progress {
+  height: 14px;
+  padding: 2px;
+  margin: 12px 0 7px;
+  overflow: hidden;
+  background: #eee9f8;
+  border-radius: 20px;
+}
+
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #31c9a0, #60d7ac, #b4e85f);
+  border-radius: 20px;
+}
+
+.calculator-display {
+  padding: 15px;
+  margin: 10px 0 12px;
+  overflow: auto;
+  background: #faf9fe;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-align: right;
+  font-size: 25px;
+  font-weight: bold;
+}
+
+.calculator-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.calculator-grid button {
+  padding: 14px 8px;
+  background: #f3effb;
+  color: var(--ink);
+}
+
+.calculator-grid .operator {
+  color: #5b3aca;
+  background: #e9e1ff;
+}
+
+.calculator-grid .equals {
+  color: white;
+  background: linear-gradient(110deg, #6c4ce3, #a04fe0);
+}
+
+.calculator-grid .clear {
+  color: #d94c65;
+  background: #fff0f1;
+}
+
+.history-item {
+  padding: 13px 3px;
+  border-bottom: 1px solid var(--line);
+}
+
+.income {
+  color: #159b76;
+}
+
+.expense {
+  color: #e2536c;
+}
+
+.empty {
+  padding: 16px;
+  color: #938da4;
+  background: #faf9fe;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  padding: 12px 18px;
+  color: white;
+  background: #292344;
+  border-radius: 12px;
+  opacity: 0;
+  transform: translate(-50%, 14px);
+  transition: 0.2s;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (max-width: 650px) {
+  .card {
+    padding: 18px;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <header>
+    <h1>💰 TABUNGANKU</h1>
+    <p>Atur uangmu, capai impianmu!</p>
+  </header>
+
+  <div class="card balance">
+    <p>Total Tabungan Kamu</p>
+    <h2 id="saldo">Rp0</h2>
+    <p id="tanggal"></p>
+  </div>
+
+  <div class="card">
+    <h3>🎯 Target Tabungan</h3>
+    <input id="namaTarget" type="text" placeholder="Nama barang yang ingin dibeli">
+    <input id="target" type="number" placeholder="Jumlah target tabungan">
+    <button class="btn-add" onclick="tambahTarget()">Tambah Target</button>
+    <p class="small">Progres target dihitung dari total tabungan saat ini.</p>
+    <div id="daftarTarget"></div>
+  </div>
+
+  <div class="card">
+    <h3>🧮 Kalkulator</h3>
+    <div id="layarKalkulator" class="calculator-display">0</div>
+    <div class="calculator-grid">
+      <button class="clear" onclick="bersihkanKalkulator()">C</button>
+      <button class="operator" onclick="pilihOperator('/')">÷</button>
+      <button class="operator" onclick="pilihOperator('*')">×</button>
+      <button class="operator" onclick="hapusDigit()">⌫</button>
+
+      <button onclick="masukkanDigit('7')">7</button>
+      <button onclick="masukkanDigit('8')">8</button>
+      <button onclick="masukkanDigit('9')">9</button>
+      <button class="operator" onclick="pilihOperator('-')">−</button>
+
+      <button onclick="masukkanDigit('4')">4</button>
+      <button onclick="masukkanDigit('5')">5</button>
+      <button onclick="masukkanDigit('6')">6</button>
+      <button class="operator" onclick="pilihOperator('+')">+</button>
+
+      <button onclick="masukkanDigit('1')">1</button>
+      <button onclick="masukkanDigit('2')">2</button>
+      <button onclick="masukkanDigit('3')">3</button>
+      <button class="equals" onclick="hitungKalkulator()">=</button>
+
+      <button onclick="masukkanDigit('0')" style="grid-column: span 2">0</button>
+      <button onclick="masukkanDesimal()">.</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>➕ Tambah Tabungan</h3>
+    <input id="jumlahMasuk" type="number" placeholder="Jumlah uang">
+    <input id="ketMasuk" type="text" placeholder="Keterangan (contoh: uang jajan)">
+    <button class="btn-add" onclick="tambahUang()">Tambahkan Uang</button>
+  </div>
+
+  <div class="card">
+    <h3>➖ Ambil Tabungan</h3>
+    <input id="jumlahKeluar" type="number" placeholder="Jumlah uang">
+    <input id="ketKeluar" type="text" placeholder="Keterangan">
+    <button class="btn-take" onclick="ambilUang()">Ambil Uang</button>
+  </div>
+
+  <div class="card">
+    <h3>📜 Riwayat Tabungan</h3>
+    <div id="riwayat"></div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let saldo = Number(localStorage.getItem("saldo")) || 0;
+
+let daftarTarget;
+try {
+  daftarTarget = JSON.parse(localStorage.getItem("daftarTarget") || "null");
+} catch {
+  daftarTarget = null;
+}
+
+// Memindahkan target lama ke format daftar target.
+if (!Array.isArray(daftarTarget)) {
+  const jumlahLama = Number(localStorage.getItem("target")) || 0;
+  const namaLama = localStorage.getItem("namaTarget") || "";
+
+  daftarTarget = jumlahLama > 0 && namaLama
+    ? [{ id: Date.now(), nama: namaLama, jumlah: jumlahLama }]
+    : [];
+}
+
+let riwayat;
+try {
+  riwayat = JSON.parse(localStorage.getItem("riwayat") || "[]");
+} catch {
+  riwayat = [];
+}
+if (!Array.isArray(riwayat)) riwayat = [];
+
+function rupiah(angka) {
+  return "Rp" + angka.toLocaleString("id-ID");
+}
+
+function toast(pesan) {
+  const kotak = document.getElementById("toast");
+  kotak.textContent = pesan;
+  kotak.classList.add("show");
+  setTimeout(() => kotak.classList.remove("show"), 2200);
+}
+
+/* Kalkulator */
+let angkaKalkulator = "0";
+let angkaSebelumnya = null;
+let operatorKalkulator = null;
+let mulaiAngkaBaru = false;
+
+function perbaruiLayarKalkulator() {
+  document.getElementById("layarKalkulator").textContent = angkaKalkulator;
+}
+
+function masukkanDigit(digit) {
+  if (mulaiAngkaBaru || angkaKalkulator === "0" || angkaKalkulator === "Error") {
+    angkaKalkulator = digit;
+    mulaiAngkaBaru = false;
+  } else if (angkaKalkulator.length < 14) {
+    angkaKalkulator += digit;
+  }
+  perbaruiLayarKalkulator();
+}
+
+function masukkanDesimal() {
+  if (mulaiAngkaBaru || angkaKalkulator === "Error") {
+    angkaKalkulator = "0.";
+    mulaiAngkaBaru = false;
+  } else if (!angkaKalkulator.includes(".")) {
+    angkaKalkulator += ".";
+  }
+  perbaruiLayarKalkulator();
+}
+
+function pilihOperator(operator) {
+  if (angkaKalkulator === "Error") return;
+
+  if (operatorKalkulator && !mulaiAngkaBaru) {
+    hitungKalkulator();
+  }
+
+  angkaSebelumnya = Number(angkaKalkulator);
+  operatorKalkulator = operator;
+  mulaiAngkaBaru = true;
+}
+
+function hitungKalkulator() {
+  if (operatorKalkulator === null || angkaSebelumnya === null) return;
+
+  const angkaSekarang = Number(angkaKalkulator);
+  let hasil;
+
+  if (operatorKalkulator === "+") hasil = angkaSebelumnya + angkaSekarang;
+  if (operatorKalkulator === "-") hasil = angkaSebelumnya - angkaSekarang;
+  if (operatorKalkulator === "*") hasil = angkaSebelumnya * angkaSekarang;
+  if (operatorKalkulator === "/") hasil = angkaSebelumnya / angkaSekarang;
+
+  angkaKalkulator = Number.isFinite(hasil)
+    ? String(Number(hasil.toPrecision(10)))
+    : "Error";
+
+  angkaSebelumnya = null;
+  operatorKalkulator = null;
+  mulaiAngkaBaru = true;
+  perbaruiLayarKalkulator();
+}
+
+function bersihkanKalkulator() {
+  angkaKalkulator = "0";
+  angkaSebelumnya = null;
+  operatorKalkulator = null;
+  mulaiAngkaBaru = false;
+  perbaruiLayarKalkulator();
+}
+
+function hapusDigit() {
+  if (mulaiAngkaBaru || angkaKalkulator === "Error") {
+    angkaKalkulator = "0";
+    mulaiAngkaBaru = false;
+  } else {
+    angkaKalkulator = angkaKalkulator.length > 1
+      ? angkaKalkulator.slice(0, -1)
+      : "0";
+  }
+  perbaruiLayarKalkulator();
+}
+
+/* Target tabungan */
+function tambahTarget() {
+  const nama = document.getElementById("namaTarget").value.trim();
+  const jumlah = Number(document.getElementById("target").value);
+
+  if (!nama) {
+    alert("Masukkan nama barang yang ingin dibeli!");
+    return;
+  }
+
+  if (!Number.isSafeInteger(jumlah) || jumlah <= 0) {
+    alert("Masukkan jumlah target yang valid!");
+    return;
+  }
+
+  daftarTarget.unshift({
+    id: Date.now() + Math.random(),
+    nama: nama,
+    jumlah: jumlah
+  });
+
+  simpanData();
+  document.getElementById("namaTarget").value = "";
+  document.getElementById("target").value = "";
+  toast("Target berhasil ditambahkan!");
+}
+
+function hapusTarget(id) {
+  const target = daftarTarget.find(item => item.id === id);
+  if (!target) return;
+
+  if (!confirm(`Hapus target "${target.nama}"?`)) return;
+
+  daftarTarget = daftarTarget.filter(item => item.id !== id);
+  simpanData();
+  toast("Target berhasil dihapus.");
+}
+
+function tampilkanTarget() {
+  const tempat = document.getElementById("daftarTarget");
+  tempat.replaceChildren();
+
+  if (daftarTarget.length === 0) {
+    const pesan = document.createElement("p");
+    pesan.className = "empty";
+    pesan.textContent = "Belum ada target. Tambahkan target pertamamu!";
+    tempat.appendChild(pesan);
+    return;
+  }
+
+  daftarTarget.forEach(item => {
+    const persen = Math.min((saldo / item.jumlah) * 100, 100);
+    const kartu = document.createElement("div");
+    kartu.className = "target-item";
+
+    const atas = document.createElement("div");
+    atas.className = "target-top";
+
+    const info = document.createElement("div");
+    const nama = document.createElement("div");
+    nama.className = "target-name";
+    nama.textContent = item.nama;
+
+    const jumlah = document.createElement("div");
+    jumlah.className = "target-amount";
+    jumlah.textContent = `${rupiah(saldo)} dari ${rupiah(item.jumlah)}`;
+    info.append(nama, jumlah);
+
+    const tombol = document.createElement("button");
+    tombol.className = "btn-delete";
+    tombol.textContent = "Hapus";
+    tombol.onclick = () => hapusTarget(item.id);
+    atas.append(info, tombol);
+
+    const progress = document.createElement("div");
+    progress.className = "progress";
+
+    const bar = document.createElement("div");
+    bar.className = "progress-bar";
+    bar.style.width = persen + "%";
+    progress.appendChild(bar);
+
+    const teks = document.createElement("p");
+    teks.className = "small";
+    teks.textContent = persen.toFixed(1) + "% tercapai";
+
+    kartu.append(atas, progress, teks);
+    tempat.appendChild(kartu);
+  });
+}
+
+function tampilkanRiwayat() {
+  const tempat = document.getElementById("riwayat");
+
+  if (riwayat.length === 0) {
+    tempat.innerHTML = '<p class="empty">Belum ada transaksi.</p>';
+    return;
+  }
+
+  tempat.innerHTML = riwayat.map(item => `
+    <div class="history-item">
+      <div>
+        <strong>${item.keterangan}</strong>
+        <p class="small">${item.tanggal}</p>
+      </div>
+      <span class="${item.tipe === "masuk" ? "income" : "expense"}">
+        ${item.tipe === "masuk" ? "+" : "-"}${rupiah(item.jumlah)}
+      </span>
+    </div>
+  `).join("");
+}
+
+function tampilkan() {
+  document.getElementById("saldo").textContent = rupiah(saldo);
+  tampilkanTarget();
+  tampilkanRiwayat();
+}
+
+function simpanData() {
+  localStorage.setItem("saldo", String(saldo));
+  localStorage.setItem("daftarTarget", JSON.stringify(daftarTarget));
+  localStorage.setItem("riwayat", JSON.stringify(riwayat));
+  tampilkan();
+}
+
+/* Tambah dan ambil tabungan */
+function transaksi(jumlah, keterangan, tipe) {
+  jumlah = Number(jumlah);
+  keterangan = String(keterangan || "").trim();
+
+  if (!Number.isSafeInteger(jumlah) || jumlah <= 0) {
+    alert("Masukkan jumlah uang yang valid!");
+    return false;
+  }
+
+  if (!keterangan) {
+    alert("Masukkan keterangan transaksi!");
+    return false;
+  }
+
+  if (tipe === "keluar" && jumlah > saldo) {
+    alert("Saldo tabungan tidak mencukupi!");
+    return false;
+  }
+
+  saldo += tipe === "masuk" ? jumlah : -jumlah;
+
+  riwayat.unshift({
+    jumlah: jumlah,
+    keterangan: keterangan,
+    tipe: tipe,
+    tanggal: new Date().toLocaleString("id-ID", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
+    })
+  });
+
+  simpanData();
+  toast(tipe === "masuk"
+    ? "Tabungan berhasil dicatat!"
+    : "Pengambilan berhasil dicatat!");
+
+  return true;
+}
+
+function tambahUang() {
+  const jumlah = document.getElementById("jumlahMasuk").value;
+  const keterangan = document.getElementById("ketMasuk").value;
+
+  if (transaksi(jumlah, keterangan, "masuk")) {
+    document.getElementById("jumlahMasuk").value = "";
+    document.getElementById("ketMasuk").value = "";
+  }
+}
+
+function ambilUang() {
+  const jumlah = document.getElementById("jumlahKeluar").value;
+  const keterangan = document.getElementById("ketKeluar").value;
+
+  if (transaksi(jumlah, keterangan, "keluar")) {
+    document.getElementById("jumlahKeluar").value = "";
+    document.getElementById("ketKeluar").value = "";
+  }
+}
+
+document.getElementById("tanggal").textContent =
+  new Date().toLocaleDateString("id-ID", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  });
+
+tampilkan();
+</script>
+</body>
+</html>
